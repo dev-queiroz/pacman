@@ -21,11 +21,7 @@ public class Mapa {
     private static final int TAMANHO_COMIDA_PODER = 16;
 
     // Possibilidade de ter mais de um mapa
-    private final List<String> mapasDisponiveis = List.of(
-            "src/resources/mapas/mapa1.txt",
-            "src/resources/mapas/mapa2.txt",
-            "src/resources/mapas/mapa3.txt"
-    );
+    private final List<String> mapasDisponiveis = List.of("src/resources/mapas/mapa1.txt", "src/resources/mapas/mapa2.txt", "src/resources/mapas/mapa3.txt");
     private final Random random = new Random();
 
     // mapa
@@ -67,9 +63,7 @@ public class Mapa {
 
         // 1. Verificar se existem exatamente 21 linhas.
         if (mapa.length != linhas) {
-            throw new IllegalArgumentException(
-                    "O mapa deve conter exatamente " + linhas + " linhas, mas possui " + mapa.length + "."
-            );
+            throw new IllegalArgumentException("O mapa deve conter exatamente " + linhas + " linhas, mas possui " + mapa.length + ".");
         }
 
         int quantidadePacman = 0;
@@ -83,9 +77,7 @@ public class Mapa {
 
             // 2. Verificar se cada linha possui exatamente 19 caracteres.
             if (linha.length() != colunas) {
-                throw new IllegalArgumentException(
-                        "A linha " + i + " deve conter exatamente " + colunas + " caracteres, mas possui " + linha.length() + "."
-                );
+                throw new IllegalArgumentException("A linha " + i + " deve conter exatamente " + colunas + " caracteres, mas possui " + linha.length() + ".");
             }
 
             for (int j = 0; j < linha.length(); j++) {
@@ -98,9 +90,7 @@ public class Mapa {
                 };
 
                 if (!caractereValido) {
-                    throw new IllegalArgumentException(
-                            "Caractere inválido '" + c + "' na linha " + i + ", coluna " + j + "."
-                    );
+                    throw new IllegalArgumentException("Caractere inválido '" + c + "' na linha " + i + ", coluna " + j + ".");
                 }
 
                 // 3. Contar ocorrências do Pac-Man ('P').
@@ -112,9 +102,7 @@ public class Mapa {
 
         // 3. Garantir que existe exatamente um Pac-Man ('P').
         if (quantidadePacman != 1) {
-            throw new IllegalArgumentException(
-                    "O mapa deve conter exatamente um Pac-Man ('P'), mas foram encontrados " + quantidadePacman + "."
-            );
+            throw new IllegalArgumentException("O mapa deve conter exatamente um Pac-Man ('P'), mas foram encontrados " + quantidadePacman + ".");
         }
     }
 
@@ -141,28 +129,31 @@ public class Mapa {
         validarMapa(novoMapa);
         tileMap = novoMapa;
 
-        for(int linha = 0; linha < tileMap.length; linha++){
-            for(int coluna = 0; coluna <tileMap[linha].length(); coluna++){
+        for (int linha = 0; linha < tileMap.length; linha++) {
+            for (int coluna = 0; coluna < tileMap[linha].length(); coluna++) {
                 int x = coluna * pixelsPorElemento;
                 int y = linha * pixelsPorElemento;
 
-                if(tileMap[linha].charAt(coluna) == 'P'){
-                    pacman = new PacMan(x, y, pixelsPorElemento, pixelsPorElemento, imagem.pacmanRight, pixelsPorElemento/4);
+                if (tileMap[linha].charAt(coluna) == 'P') {
+                    pacman = new PacMan(x, y, pixelsPorElemento, pixelsPorElemento, imagem.pacmanRight, pixelsPorElemento / 4);
                 } else if (tileMap[linha].charAt(coluna) == 'X') {
-                    blocos.add(new Bloco(x,y,pixelsPorElemento,pixelsPorElemento,imagem.bloco));
+                    blocos.add(new Bloco(x, y, pixelsPorElemento, pixelsPorElemento, imagem.bloco));
                 } else if (tileMap[linha].charAt(coluna) == ' ') {
-                    comidas.add(new Comida(x+14, y+14, TAMANHO_COMIDA, TAMANHO_COMIDA, imagem.comida));
+                    comidas.add(new Comida(x + 14, y + 14, TAMANHO_COMIDA, TAMANHO_COMIDA, imagem.comida));
                 } else if (tileMap[linha].charAt(coluna) == 'C') {
                     // Usa a mesma imagem da comida comum; muda apenas o tamanho.
-                    comidas.add(new Comida(x+8, y+8, TAMANHO_COMIDA_PODER, TAMANHO_COMIDA_PODER, imagem.comida, true));
+                    comidas.add(new Comida(x + 8, y + 8, TAMANHO_COMIDA_PODER, TAMANHO_COMIDA_PODER, imagem.comida, true));
                 } else if (tileMap[linha].charAt(coluna) == 'b') {
-                    fantasmas.add(new Fantasma(x,y,pixelsPorElemento,pixelsPorElemento,imagem.fantasmaazul, pixelsPorElemento/4));
-                }else if (tileMap[linha].charAt(coluna) == 'o') {
-                    fantasmas.add(new Fantasma(x,y,pixelsPorElemento,pixelsPorElemento,imagem.fantasmalaranja, pixelsPorElemento/4));
-                }else if (tileMap[linha].charAt(coluna) == 'p') {
-                    fantasmas.add(new Fantasma(x,y,pixelsPorElemento,pixelsPorElemento,imagem.fantasmarosa, pixelsPorElemento/4));
-                }else if (tileMap[linha].charAt(coluna) == 'r') {
-                    fantasmas.add(new Fantasma(x,y,pixelsPorElemento,pixelsPorElemento,imagem.fantasmavermelho, pixelsPorElemento/4));
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaazul, pixelsPorElemento / 8));
+
+                } else if (tileMap[linha].charAt(coluna) == 'o') {
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmalaranja, pixelsPorElemento / 8));
+
+                } else if (tileMap[linha].charAt(coluna) == 'p') {
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmarosa, pixelsPorElemento / 8));
+
+                } else if (tileMap[linha].charAt(coluna) == 'r') {
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmavermelho, pixelsPorElemento / 8));
                 }
             }
         }

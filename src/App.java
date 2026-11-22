@@ -19,6 +19,6 @@ public class App {
         pagina.setLocationRelativeTo(null);
         pagina.setVisible(true);
 
-        jogo.requestFocus();
+        SwingUtilities.invokeLater(jogo::requestFocusInWindow);
     }
 }

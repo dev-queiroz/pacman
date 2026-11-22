@@ -21,6 +21,7 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     private static final int PONTOS_PODER = 50;
     private static final int PONTOS_FANTASMA = 200;
     private static final int MAX_COMBO_FANTASMAS = 3;
+    private final Imagens imagens = new Imagens();
 
     private Mapa mapa;
     private HashSet<Bloco> blocos;
@@ -31,7 +32,8 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     private boolean fimDeJogo;
     private Timer gameLoop;
 
-    private int vidas;
+    private static final int VIDAS_INICIAIS = 3;
+    private int vidas = VIDAS_INICIAIS;
     private int score = 0;
     private int tempoPoder;
     private int fantasmasComidosNaSequencia;
@@ -72,11 +74,16 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void mover() {// função que vai cuidar de cada frame do jogo(considerar colisão, se comeu a comida etc etc)
+        if (fimDeJogo) return;
+
         moverPacman();
-        moverFantasmas();
         coletarComida();
-        coletarPoderes();
         atualizarPoder();
+
+        moverFantasmas();
+
+        if (fimDeJogo) return;
+
         comerFantasmasAssustados();
     }
 
@@ -92,15 +99,27 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
 
     private void moverFantasmas(){
         for(Fantasma fantasma : fantasmas){
-            fantasma.mover();
+            fantasma.moverAutomaticamente(
+                    blocos,
+                    mapa.getLarguraMapa(),
+                    mapa.getAlturaMapa()
+            );
 
             if(fantasma.colisao(pacman)){
+                if (fantasma.isAssustado()) {
+                    continue;
+                }
+
                 vidas--;
-                if(vidas == 0){
+
+                if(vidas <= 0){
+                    vidas = 0;
                     fimDeJogo = true;
                     return;
                 }
+                resetar();
                 resetarPosicao();
+                return;
             }
 
             for(Bloco bloco : blocos){
@@ -113,13 +132,24 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void coletarComida(){
-        comidas.removeIf(comida -> {
-            if(pacman.colisao(comida)){
-                score += 10;
-                return true;
+        Iterator<Comida> it = comidas.iterator();
+
+        while (it.hasNext()) {
+            Comida comida = it.next();
+
+            if (!pacman.colisao(comida)) {
+                continue;
             }
-            return false;
-        });
+
+            it.remove();
+
+            if (comida.isPoder()) {
+                score += PONTOS_PODER;
+                ativarPoder();
+            } else {
+                score += 10;
+            }
+        }
     }
 
     private void resetarPosicao(){
@@ -134,17 +164,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
         tempoPoder = DURACAO_PODER;
         fantasmasComidosNaSequencia = 0;
         definirFantasmasAssustados(true);
-    }
-
-    private void coletarPoderes() {
-        Iterator<Comida> iterator = comidas.iterator();
-        while (iterator.hasNext()) {
-            Comida comida = iterator.next();
-            if (!comida.isPoder() || !pacman.colisao(comida)) continue;
-            iterator.remove();
-            score += PONTOS_PODER;
-            ativarPoder();
-        }
     }
 
     private void atualizarPoder() {
@@ -178,20 +197,51 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
         definirFantasmasAssustados(false);
     }
 
-    private void resetarTotal(){ // reinicia tudo
+    private void resetarTotal() {
+        try {
+            Mapa novoMapa = new Mapa();
+            novoMapa.carregarMapa();
 
+            mapa = novoMapa;
+            blocos = mapa.getBlocos();
+            comidas = mapa.getComidas();
+            fantasmas = mapa.getFantasmas();
+            pacman = mapa.getPacman();
+
+            vidas = VIDAS_INICIAIS;
+            score = 0;
+            tempoPoder = 0;
+            fantasmasComidosNaSequencia = 0;
+            fimDeJogo = false;
+
+            gameLoop.start();
+            requestFocusInWindow();
+            repaint();
+
+        } catch (IOException | IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao reiniciar: " + e.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        // Função da ActionListener que vai ficar executando os frames do jogo
-        mover();
-        repaint(); // função da classe que redesenha os componentes
-        if(fimDeJogo){
+        if (fimDeJogo) {
             gameLoop.stop();
+            repaint();
+            return;
         }
 
-        //fazer uma logica pra ir alterando a imagem do pacman de acordo como a direção dele
+        mover();
+        repaint();
+
+        if (fimDeJogo) {
+            gameLoop.stop();
+        }
     }
 
 
@@ -199,32 +249,41 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     public void keyTyped(KeyEvent e) {} // não vai ser usado só ta ái pq tem que tá
 
     @Override
-    public void keyPressed(KeyEvent e) {} // não vai ser usado só ta ái pq tem que tá
+    public void keyReleased(KeyEvent e) {} // não vai ser usado só ta ái pq tem que tá
 
     @Override
-    public void keyReleased(KeyEvent e) {
-        // apertar botão pra qndo o jogo tiver acabado ele voltar
-        if(fimDeJogo){
-            resetarTotal();
-            repaint();
-        }
-
-        // alterar direção de acordo com as teclas do teclado
+    public void keyPressed(KeyEvent e) {
         int codigo = e.getKeyCode();
 
-        if(codigo == KeyEvent.VK_UP){
-            pacman.atualizarDirecao('U', blocos);
-            pacman.atualizarImagem(pacman.getDirecao(), new Imagens());
-        } else if (codigo == KeyEvent.VK_DOWN) {
-            pacman.atualizarDirecao('D', blocos);
-            pacman.atualizarImagem(pacman.getDirecao(), new Imagens());
-        }else if (codigo == KeyEvent.VK_LEFT) {
-            pacman.atualizarDirecao('L', blocos);
-            pacman.atualizarImagem(pacman.getDirecao(), new Imagens());
-        }else if (codigo == KeyEvent.VK_RIGHT) {
-            pacman.atualizarDirecao('R', blocos);
-            pacman.atualizarImagem(pacman.getDirecao(), new Imagens());
+        if (fimDeJogo) {
+            if (codigo == KeyEvent.VK_ENTER) {
+                resetarTotal();
+            }
+            return;
         }
+
+        char direcao;
+
+        switch (codigo) {
+            case KeyEvent.VK_UP:
+                direcao = 'U';
+                break;
+            case KeyEvent.VK_DOWN:
+                direcao = 'D';
+                break;
+            case KeyEvent.VK_LEFT:
+                direcao = 'L';
+                break;
+            case KeyEvent.VK_RIGHT:
+                direcao = 'R';
+                break;
+            default:
+                return;
+        }
+
+        pacman.atualizarDirecao(direcao, blocos);
+        pacman.atualizarImagem(pacman.getDirecao(), imagens);
+        repaint();
     }
 
     @Override
@@ -246,13 +305,15 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
 
         }
 
-        g.setFont(new Font("Courier", Font.PLAIN, 18));
-        if (fimDeJogo) {
-            g.drawString("Game Over: " + String.valueOf(score), 16, 16);
-        }
-        else {
-            g.drawString("x" + String.valueOf(vidas) + " Score: " + String.valueOf(score), 16, 16);
-        }
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Courier", Font.BOLD, 18));
 
+        if (fimDeJogo) {
+            g.drawString("GAME OVER", 16, 24);
+            g.drawString("Score: " + score, 16, 46);
+            g.drawString("ENTER para reiniciar", 16, 68);
+        } else {
+            g.drawString("x" + vidas + " Score: " + score, 16, 24);
+        }
     }
 }
