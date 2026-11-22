@@ -12,6 +12,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Iterator;
 
@@ -36,14 +37,26 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     private int fantasmasComidosNaSequencia;
 
 
-    public Jogo() {
+    public Jogo() throws IOException {
         // construtor que inicia o painel do jogo, mapa, e tbm o timer de gameloop
         mapa = new Mapa();
         setSize(mapa.getLarguraMapa(), mapa.getAlturaMapa());
         setBackground(Color.BLACK);
         setVisible(true);
 
-        mapa.carregarMapa();
+        try {
+            mapa.carregarMapa();
+        } catch (IOException | IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Não foi possível carregar o mapa:\n" + e.getMessage(),
+                    "Erro ao carregar mapa",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            throw new IllegalStateException("Falha na inicialização do jogo.", e);
+        }
+
         blocos = mapa.getBlocos();
         comidas = mapa.getComidas();
         fantasmas = mapa.getFantasmas();

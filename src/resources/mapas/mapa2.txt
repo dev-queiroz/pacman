@@ -1,0 +1,21 @@
+XXXXXXXXXXXXXXXXXXX
+X        X        X
+X XXXX X X X XXXX X
+XC     X   X     CX
+X XX XXX X XXX XX X
+X                 X
+XXXX XX XXX XX XXXX
+OOOX  X     X  XOOO
+XXXX  X brp X  XXXX
+O       XoX       O
+XXXX  X XXX X  XXXX
+OOOX  X     X  XOOO
+XXXX XX XXX XX XXXX
+XC               CX
+X XX XXX X XXX XX X
+X  X     P     X  X
+XX X X XXXXX X X XX
+X    X   X   X    X
+X XXXXXX X XXXXXX X
+XC               CX
+XXXXXXXXXXXXXXXXXXX
