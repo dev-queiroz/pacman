@@ -1,9 +1,9 @@
 package objetos;
 
 import java.awt.*;
-import java.util.HashSet;
 
 public class Elemento {
+    // Todo objeto do mapa usa a mesma base: posicao, tamanho e uma imagem para desenhar.
     int x;
     int y;
     int altura;
@@ -18,11 +18,14 @@ public class Elemento {
         this.imagem = imagem;
     }
 
-    public  boolean colisao(Elemento elemento){
-        return this.x < elemento.getX() + elemento.getAltura() &&  //testa se toca na direita
-                this.x + this.largura > elemento.getX() &&  //testa se toca na esquerda
-                this.y < elemento.getY() + elemento.getAltura() &&  //testa se toca em cima
-                this.y + this.getAltura() > elemento.getY(); //testa se toca embaixo
+    public boolean colisao(Elemento elemento){
+        // Rectangle evita repetir quatro comparacoes de borda em cada tipo de colisao.
+        return getLimites().intersects(elemento.getLimites());
+    }
+
+    public Rectangle getLimites() {
+        // Um retangulo novo representa o estado atual, entao mudancas de posicao sao refletidas na hora.
+        return new Rectangle(x, y, largura, altura);
     }
 
     public int getY() {
