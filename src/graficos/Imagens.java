@@ -5,11 +5,14 @@ import java.awt.*;
 
 public class Imagens {
     private Image carregar(String arquivo) {
+        // Carregar por classpath faz as imagens funcionarem tanto na IDE quanto no .jar executavel.
         java.net.URL recurso = getClass().getResource("/resources/imagens/" + arquivo);
+        // Falhar cedo deixa claro qual arquivo falta, em vez de aparecer erro nulo no meio da partida.
         if (recurso == null) throw new IllegalStateException("Imagem não encontrada: " + arquivo);
         return new ImageIcon(recurso).getImage();
     }
 
+    // Uma imagem por tipo e suficiente, pois o desenho ajusta posicao e tamanho para cada objeto.
     public Image bloco = carregar("wall.png");
     public Image fantasmaazul = carregar("blueGhost.png");
     public Image fantasmalaranja = carregar("orangeGhost.png");

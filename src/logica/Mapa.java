@@ -17,27 +17,28 @@ import java.util.Random;
 
 
 public class Mapa {
+    // Tamanhos diferentes deixam a comida de poder maior sem precisar criar outra imagem.
     private static final int TAMANHO_COMIDA = 4;
     private static final int TAMANHO_COMIDA_PODER = 16;
 
-    // Possibilidade de ter mais de um mapa
+    // Possibilidade de ter mais de um mapa. A lista fica aqui para adicionar fases sem mudar Jogo.
     private final List<String> mapasDisponiveis = List.of("src/resources/mapas/mapa1.txt", "src/resources/mapas/mapa2.txt", "src/resources/mapas/mapa3.txt");
     private final Random random = new Random();
 
-    // mapa
+    // Medidas fixas: os arquivos de mapa usam exatamente esta grade.
     int colunas = 19;
     int linhas = 21;
     int pixelsPorElemento = 32;
     int larguraMapa = colunas * pixelsPorElemento;
     int alturaMapa = linhas * pixelsPorElemento;
 
-    // elementos
+    // Cada colecao contem apenas um tipo de objeto, deixando leitura e colisao mais simples.
     HashSet<Bloco> blocos = new HashSet<>();
     HashSet<Comida> comidas = new HashSet<>();
     HashSet<Fantasma> fantasmas = new HashSet<>();
     PacMan pacman;
 
-    //imagens
+    // As imagens sao compartilhadas pelos objetos criados nesta fase.
     Imagens imagem = new Imagens();
 
 
@@ -46,22 +47,23 @@ public class Mapa {
     private String[] tileMap;
 
     private String sortearMapa() {
-        // Descobrir quantos mapas estão disponíveis.
+        // Descobre quantos mapas estao disponiveis antes de sortear um indice valido.
         int totalMapas = mapasDisponiveis.size();
 
-        // Sortear um índice válido.
+        // O Random recebe o tamanho da lista para nunca tentar abrir um caminho inexistente.
         int sorteado = random.nextInt(totalMapas);
 
-        // Retornar o caminho do mapa correspondente.
+        // Retorna so o caminho; a leitura e validacao ficam em metodos separados abaixo.
         return mapasDisponiveis.get(sorteado);
     }
 
     private void validarMapa(String[] mapa) {
+        // Validar cedo da uma mensagem clara em vez de falhar depois durante o desenho.
         if (mapa == null) {
             throw new IllegalArgumentException("O mapa não pode ser nulo.");
         }
 
-        // 1. Verificar se existem exatamente 21 linhas.
+        // 1. Cada arquivo precisa ter a mesma altura da janela de jogo.
         if (mapa.length != linhas) {
             throw new IllegalArgumentException("O mapa deve conter exatamente " + linhas + " linhas, mas possui " + mapa.length + ".");
         }
@@ -75,7 +77,7 @@ public class Mapa {
                 throw new IllegalArgumentException("A linha " + i + " do mapa é nula.");
             }
 
-            // 2. Verificar se cada linha possui exatamente 19 caracteres.
+            // 2. Cada linha precisa ter a mesma largura para os calculos de x nao sairem da grade.
             if (linha.length() != colunas) {
                 throw new IllegalArgumentException("A linha " + i + " deve conter exatamente " + colunas + " caracteres, mas possui " + linha.length() + ".");
             }
@@ -83,7 +85,7 @@ public class Mapa {
             for (int j = 0; j < linha.length(); j++) {
                 char c = linha.charAt(j);
 
-                // 4. Verificar se todos os caracteres pertencem ao conjunto válido.
+                // 3. So estes simbolos possuem um objeto correspondente no jogo.
                 boolean caractereValido = switch (c) {
                     case 'X', 'O', 'P', 'C', ' ', 'b', 'o', 'p', 'r' -> true;
                     default -> false;
@@ -93,20 +95,20 @@ public class Mapa {
                     throw new IllegalArgumentException("Caractere inválido '" + c + "' na linha " + i + ", coluna " + j + ".");
                 }
 
-                // 3. Contar ocorrências do Pac-Man ('P').
+                // Conta o Pacman para garantir um ponto de inicio unico.
                 if (c == 'P') {
                     quantidadePacman++;
                 }
             }
         }
 
-        // 3. Garantir que existe exatamente um Pac-Man ('P').
+        // 4. Sem um unico Pacman o jogo nao saberia onde criar o jogador.
         if (quantidadePacman != 1) {
             throw new IllegalArgumentException("O mapa deve conter exatamente um Pac-Man ('P'), mas foram encontrados " + quantidadePacman + ".");
         }
     }
 
-    // Lê o mapa que recebeu
+    // Le o arquivo em linhas para preservar espacos, que representam comidas normais.
     private String[] lerMapa(String caminho) throws IOException {
         File mapa = new File(caminho);
 
@@ -124,6 +126,7 @@ public class Mapa {
     }
 
     public void carregarMapa() throws IOException { // inicializa os elementos com base no mapa de strings aí de cima
+        // Primeiro le e valida. So depois cria objetos, assim nao sobra fase pela metade em caso de erro.
         String caminho = sortearMapa();
         String[] novoMapa = lerMapa(caminho);
         validarMapa(novoMapa);
@@ -134,6 +137,7 @@ public class Mapa {
                 int x = coluna * pixelsPorElemento;
                 int y = linha * pixelsPorElemento;
 
+                // Cada letra do mapa vira o objeto usado pelo jogo naquela celula.
                 if (tileMap[linha].charAt(coluna) == 'P') {
                     pacman = new PacMan(x, y, pixelsPorElemento, pixelsPorElemento, imagem.pacmanRight, pixelsPorElemento / 4);
                 } else if (tileMap[linha].charAt(coluna) == 'X') {
@@ -144,6 +148,7 @@ public class Mapa {
                     // Usa a mesma imagem da comida comum; muda apenas o tamanho.
                     comidas.add(new Comida(x + 8, y + 8, TAMANHO_COMIDA_PODER, TAMANHO_COMIDA_PODER, imagem.comida, true));
                 } else if (tileMap[linha].charAt(coluna) == 'b') {
+                    // Fantasmas usam metade da velocidade do Pacman para o jogador conseguir reagir.
                     fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaazul, pixelsPorElemento / 8));
 
                 } else if (tileMap[linha].charAt(coluna) == 'o') {
