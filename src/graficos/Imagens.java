@@ -4,15 +4,21 @@ import javax.swing.*;
 import java.awt.*;
 
 public class Imagens {
-    public Image bloco = new ImageIcon(getClass().getResource("../resources/imagens/wall.png")).getImage();
-    public Image fantasmaazul = new ImageIcon(getClass().getResource("../resources/imagens/blueGhost.png")).getImage();
-    public Image fantasmalaranja = new ImageIcon(getClass().getResource("../resources/imagens/orangeGhost.png")).getImage();
-    public Image fantasmarosa = new ImageIcon(getClass().getResource("../resources/imagens/pinkGhost.png")).getImage();
-    public Image fantasmavermelho = new ImageIcon(getClass().getResource("../resources/imagens/redGhost.png")).getImage();
-    public Image comida = new ImageIcon(getClass().getResource("../resources/imagens/food.png")).getImage();
+    private Image carregar(String arquivo) {
+        java.net.URL recurso = getClass().getResource("/resources/imagens/" + arquivo);
+        if (recurso == null) throw new IllegalStateException("Imagem não encontrada: " + arquivo);
+        return new ImageIcon(recurso).getImage();
+    }
 
-    public Image pacmanUp = new ImageIcon(getClass().getResource("../resources/imagens/pacmanUp.png")).getImage();
-    public Image pacmanDown = new ImageIcon(getClass().getResource("../resources/imagens/pacmanDown.png")).getImage();
-    public Image pacmanLeft = new ImageIcon(getClass().getResource("../resources/imagens/pacmanLeft.png")).getImage();
-    public Image pacmanRight = new ImageIcon(getClass().getResource("../resources/imagens/pacmanRight.png")).getImage();
+    public Image bloco = carregar("wall.png");
+    public Image fantasmaazul = carregar("blueGhost.png");
+    public Image fantasmalaranja = carregar("orangeGhost.png");
+    public Image fantasmarosa = carregar("pinkGhost.png");
+    public Image fantasmavermelho = carregar("redGhost.png");
+    public Image comida = carregar("food.png");
+
+    public Image pacmanUp = carregar("pacmanUp.png");
+    public Image pacmanDown = carregar("pacmanDown.png");
+    public Image pacmanLeft = carregar("pacmanLeft.png");
+    public Image pacmanRight = carregar("pacmanRight.png");
 }
