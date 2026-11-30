@@ -85,11 +85,14 @@ public class Mapa {
             for (int j = 0; j < linha.length(); j++) {
                 char c = linha.charAt(j);
 
-                // 3. So estes simbolos possuem um objeto correspondente no jogo.
-                boolean caractereValido = switch (c) {
-                    case 'X', 'O', 'P', 'C', ' ', 'b', 'o', 'p', 'r' -> true;
-                    default -> false;
-                };
+                // 3. So estes simbolos possuem um objeto correspondente no jogo. //burrinho
+                boolean caractereValido;
+                if (c == 'X' || c == 'O' || c == 'P' || c == 'C' ||
+                        c == ' ' || c == 'b' || c == 'o' || c == 'p' || c == 'r') {
+                    caractereValido = true;
+                } else {
+                    caractereValido = false;
+                }
 
                 if (!caractereValido) {
                     throw new IllegalArgumentException("Caractere inválido '" + c + "' na linha " + i + ", coluna " + j + ".");
@@ -149,16 +152,16 @@ public class Mapa {
                     comidas.add(new Comida(x + 8, y + 8, TAMANHO_COMIDA_PODER, TAMANHO_COMIDA_PODER, imagem.comida, true));
                 } else if (tileMap[linha].charAt(coluna) == 'b') {
                     // Fantasmas usam metade da velocidade do Pacman para o jogador conseguir reagir.
-                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaazul, pixelsPorElemento / 8));
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaAzul, pixelsPorElemento / 8));
 
                 } else if (tileMap[linha].charAt(coluna) == 'o') {
-                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmalaranja, pixelsPorElemento / 8));
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaLaranja, pixelsPorElemento / 8));
 
                 } else if (tileMap[linha].charAt(coluna) == 'p') {
-                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmarosa, pixelsPorElemento / 8));
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaRosa, pixelsPorElemento / 8));
 
                 } else if (tileMap[linha].charAt(coluna) == 'r') {
-                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmavermelho, pixelsPorElemento / 8));
+                    fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaVermelho, pixelsPorElemento / 8));
                 }
             }
         }

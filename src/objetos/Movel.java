@@ -64,21 +64,20 @@ public class Movel extends Elemento {
         }
     }
 
-    //voltar pro x e y de começo
+
     public void resetarPosicao(){
         // Tambem para o personagem para ele nao voltar andando sozinho apos o reset.
         x = inicioX;
         y = inicioY;
     }
 
-    // autoexplicativo né part II
+
     public void parar(){
         velocidadeX = 0;
         velocidadeY = 0;
     }
 
     public void definirDirecao(char novaDirecao) {
-        // Metodo unico para nao deixar direcao e velocidade fora de sincronia.
         direcao = novaDirecao;
         atualizarVelocidade();
     }
@@ -86,26 +85,36 @@ public class Movel extends Elemento {
     public boolean podeMover(char novaDirecao, Collection<Bloco> blocos) {
         // A colisao e testada na proxima posicao, antes de alterar x e y de verdade.
         int[] deslocamento = deslocamentoPara(novaDirecao);
-        if (deslocamento == null) return false;
+        if (deslocamento == null){
+            return false;
+        }
 
-        Rectangle proximaPosicao = new Rectangle(
-                x + deslocamento[0], y + deslocamento[1], largura, altura
-        );
+        Rectangle proximaPosicao = new Rectangle(x + deslocamento[0], y + deslocamento[1], largura, altura);
         for (Bloco bloco : blocos) {
-            if (proximaPosicao.intersects(bloco.getLimites())) return false;
+            if (proximaPosicao.intersects(bloco.getLimites())) {
+                return false;
+            }
         }
         return true;
     }
 
     private int[] deslocamentoPara(char novaDirecao) {
-        // O vetor usa o tamanho de deslocamento definido para aquele personagem.
-        return switch (novaDirecao) {
-            case 'U' -> new int[]{0, -tamanhoDeslocamento};
-            case 'D' -> new int[]{0, tamanhoDeslocamento};
-            case 'L' -> new int[]{-tamanhoDeslocamento, 0};
-            case 'R' -> new int[]{tamanhoDeslocamento, 0};
-            default -> null;
-        };
+        switch (novaDirecao) {
+            case 'U':
+                return new int[]{0, -tamanhoDeslocamento};
+
+            case 'D':
+                return new int[]{0, tamanhoDeslocamento};
+
+            case 'L':
+                return new int[]{-tamanhoDeslocamento, 0};
+
+            case 'R':
+                return new int[]{tamanhoDeslocamento, 0};
+
+            default:
+                return null;
+        }
     }
 
     public boolean estaAlinhado(int tamanhoCelula) {

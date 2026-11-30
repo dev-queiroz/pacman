@@ -4,24 +4,18 @@ import javax.swing.*;
 import java.awt.*;
 
 public class Imagens {
-    private Image carregar(String arquivo) {
-        // Carregar por classpath faz as imagens funcionarem tanto na IDE quanto no .jar executavel.
-        java.net.URL recurso = getClass().getResource("/resources/imagens/" + arquivo);
-        // Falhar cedo deixa claro qual arquivo falta, em vez de aparecer erro nulo no meio da partida.
-        if (recurso == null) throw new IllegalStateException("Imagem não encontrada: " + arquivo);
-        return new ImageIcon(recurso).getImage();
-    }
 
     // Uma imagem por tipo e suficiente, pois o desenho ajusta posicao e tamanho para cada objeto.
-    public Image bloco = carregar("wall.png");
-    public Image fantasmaazul = carregar("blueGhost.png");
-    public Image fantasmalaranja = carregar("orangeGhost.png");
-    public Image fantasmarosa = carregar("pinkGhost.png");
-    public Image fantasmavermelho = carregar("redGhost.png");
-    public Image comida = carregar("food.png");
+    public Image bloco = new ImageIcon(getClass().getResource("../resources/imagens/wall.png")).getImage();
+    public Image fantasmaAzul = new ImageIcon(getClass().getResource("../resources/imagens/blueGhost.png")).getImage();
+    public Image fantasmaLaranja = new ImageIcon(getClass().getResource("../resources/imagens/orangeGhost.png")).getImage();
+    public Image fantasmaRosa = new ImageIcon(getClass().getResource("../resources/imagens/pinkGhost.png")).getImage();
+    public Image fantasmaVermelho = new ImageIcon(getClass().getResource("../resources/imagens/redGhost.png")).getImage();
+    public Image fantasmaAssustado = new ImageIcon(getClass().getResource("../resources/imagens/scaredGhost.png")).getImage();
+    public Image comida = new ImageIcon(getClass().getResource("../resources/imagens/food.png")).getImage();
 
-    public Image pacmanUp = carregar("pacmanUp.png");
-    public Image pacmanDown = carregar("pacmanDown.png");
-    public Image pacmanLeft = carregar("pacmanLeft.png");
-    public Image pacmanRight = carregar("pacmanRight.png");
+    public Image pacmanUp = new ImageIcon(getClass().getResource("../resources/imagens/pacmanUp.png")).getImage();
+    public Image pacmanDown = new ImageIcon(getClass().getResource("../resources/imagens/pacmanDown.png")).getImage();
+    public Image pacmanLeft = new ImageIcon(getClass().getResource("../resources/imagens/pacmanLeft.png")).getImage();
+    public Image pacmanRight = new ImageIcon(getClass().getResource("../resources/imagens/pacmanRight.png")).getImage();
 }

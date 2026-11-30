@@ -10,9 +10,17 @@ public class PacMan extends Movel {
 
     public void atualizarImagem(char direcao, Image cima, Image baixo, Image esquerda, Image direita) {
         // As quatro imagens evitam rotacionar o arquivo em tempo real a cada quadro.
-        if (direcao == 'U') imagem = cima;
-        if (direcao == 'D') imagem = baixo;
-        if (direcao == 'L') imagem = esquerda;
-        if (direcao == 'R') imagem = direita;
+        if (direcao == 'U'){
+            imagem = cima;
+        }
+        if (direcao == 'D'){
+            imagem = baixo;
+        }
+        if (direcao == 'L'){
+            imagem = esquerda;
+        }
+        if (direcao == 'R'){
+            imagem = direita;
+        }
     }
 }

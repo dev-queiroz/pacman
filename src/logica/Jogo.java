@@ -324,12 +324,14 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void desenharFantasma(Graphics2D g, Fantasma fantasma) {
-        g.drawImage(fantasma.getImagem(), fantasma.getX(), fantasma.getY(), fantasma.getLargura(), fantasma.getAltura(), null);
         if (fantasma.isAssustado()) {
-            // Uma camada azul simples mostra o estado de vulneravel sem precisar de outra imagem.
-            g.setColor(new Color(35, 85, 255, 150));
-            g.fillRoundRect(fantasma.getX() + 3, fantasma.getY() + 3,
-                    fantasma.getLargura() - 6, fantasma.getAltura() - 6, 10, 10);
+            g.drawImage(imagens.fantasmaAssustado,
+                    fantasma.getX(), fantasma.getY(),
+                    fantasma.getLargura(), fantasma.getAltura(), null);
+        } else {
+            g.drawImage(fantasma.getImagem(),
+                    fantasma.getX(), fantasma.getY(),
+                    fantasma.getLargura(), fantasma.getAltura(), null);
         }
     }
 
