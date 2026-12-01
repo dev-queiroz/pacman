@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Random;
 
 public class Jogo extends JPanel implements ActionListener, KeyListener {
-    // Estes valores seguem o tamanho usado no mapa e deixam as regras do jogo em um lugar so.
+    // Regras e estrutura do jogo.
     private static final int TAMANHO_CELULA = 32;
     private static final int VIDAS_INICIAIS = 3;
     private static final int DURACAO_PODER = 160;
@@ -30,19 +30,18 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     private static final int PONTOS_FANTASMA = 200;
     private static final int BONUS_FASE = 500;
 
-    // Recursos e tempo do jogo ficam no painel, pois ele controla tanto atualizacao quanto desenho.
     private final Imagens imagens = new Imagens();
     private final Random aleatorio = new Random();
     private final Timer gameLoop = new Timer(50, this);
 
-    // Colecoes atuais da fase. Sao separadas para cada tipo facilitar colisao e desenho.
+    // Colecoes da fase.
     private Mapa mapa;
     private HashSet<Bloco> blocos;
     private HashSet<Comida> comidas;
     private HashSet<Fantasma> fantasmas;
     private PacMan pacman;
 
-    // Estado basico da partida: tela inicial, fim e informacoes que mudam a cada quadro.
+    // Dados do jogo
     private boolean iniciado;
     private boolean fimDeJogo;
     private int vidas = VIDAS_INICIAIS;
@@ -53,7 +52,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     private char direcaoPendente = ' ';
 
     public Jogo() throws IOException {
-        // Carrega uma fase antes de definir o tamanho, assim a janela acompanha o mapa usado.
         carregarFase();
         setPreferredSize(new Dimension(mapa.getLarguraMapa(), mapa.getAlturaMapa()));
         setBackground(Color.BLACK);
@@ -63,8 +61,8 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
         gameLoop.start();
     }
 
+    // Instancia um novo mapa juntamente com seus dados
     private void carregarFase() throws IOException {
-        // Uma instancia nova repoe comidas, paredes e fantasmas sem precisar limpar conjuntos manualmente.
         mapa = new Mapa();
         mapa.carregarMapa();
         blocos = mapa.getBlocos();
@@ -75,12 +73,10 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void resetarPersonagens() {
-        // Ao perder vida ou iniciar fase, so os personagens voltam. As comidas continuam onde estavam.
         pacman.resetarPosicao();
         for (Fantasma fantasma : fantasmas) {
             fantasma.resetarPosicao();
             fantasma.setAssustado(false);
-            // Comecar para lados alternados evita que todos os fantasmas saiam exatamente iguais.
             fantasma.definirDirecao(aleatorio.nextBoolean() ? 'L' : 'R');
         }
         tempoPoder = 0;
@@ -89,17 +85,17 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void atualizarJogo() throws IOException {
-        // Enquanto a tela inicial aparece ou apos game over, o timer continua desenhando mas nao movimenta nada.
+        // Caso o jogo não tenha iniciado ou tenha sido finalizado, não há alterações no estado atual
         if (!iniciado || fimDeJogo) return;
 
-        // A ordem importa: primeiro anda, depois coleta, depois os fantasmas reagem a nova posicao.
+        // Lógica de ações por frame
         moverPacman();
         coletarComidas();
         moverFantasmas();
         verificarColisaoComFantasmas();
         atualizarPoder();
 
-        // A fase termina apenas depois de todas as comidas, inclusive as maiores de poder, serem coletadas.
+        // Caso não hajam mais comidas passa pra próxima fase;
         if (comidas.isEmpty() && !fimDeJogo) {
             score += BONUS_FASE;
             fase++;
@@ -108,13 +104,12 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void moverPacman() {
-        // A direcao fica guardada para permitir virar assim que chegar em um cruzamento livre.
         if (direcaoPendente != ' ' && pacman.podeMover(direcaoPendente, blocos)) {
             pacman.definirDirecao(direcaoPendente);
             atualizarImagemPacman(direcaoPendente);
         }
 
-        // Validar antes de mover evita o efeito de entrar na parede e precisar desfazer o passo.
+
         if (pacman.podeMover(pacman.getDirecao(), blocos)) {
             pacman.mover();
             atravessarTunel(pacman);
@@ -125,7 +120,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
 
     private void moverFantasmas() {
         for (Fantasma fantasma : fantasmas) {
-            // Decisoes so acontecem no centro da celula para o fantasma nao cortar paredes nas curvas.
             if (fantasma.estaAlinhado(TAMANHO_CELULA)) escolherDirecaoFantasma(fantasma);
 
             if (fantasma.podeMover(fantasma.getDirecao(), blocos)) {
@@ -138,22 +132,27 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void escolherDirecaoFantasma(Fantasma fantasma) {
-        // A IA e propositalmente simples: escolhe um caminho livre, o que deixa o jogo imprevisivel mas justo.
         List<Character> opcoes = new ArrayList<>();
         char direcaoContraria = oposta(fantasma.getDirecao());
 
         for (char direcao : new char[]{'U', 'D', 'L', 'R'}) {
-            if (fantasma.podeMover(direcao, blocos)) opcoes.add(direcao);
+            if (fantasma.podeMover(direcao, blocos)){
+                opcoes.add(direcao);
+            }
         }
-        // Evita ficar indo e voltando no mesmo corredor, exceto quando nao existe outra saida.
-        if (opcoes.size() > 1) opcoes.remove(Character.valueOf(direcaoContraria));
+        if (opcoes.size() > 1){
+            opcoes.remove(Character.valueOf(direcaoContraria));
+        }
         if (opcoes.isEmpty()) {
-            if (fantasma.podeMover(direcaoContraria, blocos)) fantasma.definirDirecao(direcaoContraria);
-            else fantasma.parar();
+            if (fantasma.podeMover(direcaoContraria, blocos)){
+                fantasma.definirDirecao(direcaoContraria);
+            }
+            else{
+                fantasma.parar();
+            }
             return;
         }
 
-        // Sorteio entre as opcoes livres da variacao sem precisar de uma IA pesada de perseguicao.
         fantasma.definirDirecao(opcoes.get(aleatorio.nextInt(opcoes.size())));
     }
 
@@ -166,9 +165,8 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
         };
     }
 
-    /** Faz o personagem aparecer no lado oposto ao sair pelos tuneis laterais. */
+    // Teleporte de um lado a outro do mapa
     private void atravessarTunel(Movel personagem) {
-        // O teste usa a borda inteira do mapa. As paredes impedem a saida em qualquer outra linha.
         if (personagem.getX() < 0) {
             personagem.setPosicao(mapa.getLarguraMapa() - personagem.getLargura(), personagem.getY());
         } else if (personagem.getX() >= mapa.getLarguraMapa()) {
@@ -177,14 +175,15 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void coletarComidas() {
-        // Iterator permite remover a comida coletada durante o percorrimento sem dar erro no HashSet.
+        //Uso de iterador para permitir a remoção no Hashset
         Iterator<Comida> iterator = comidas.iterator();
         while (iterator.hasNext()) {
             Comida comida = iterator.next();
-            if (!pacman.colisao(comida)) continue;
+            if (!pacman.colisao(comida)){
+                continue;
+            }
 
             iterator.remove();
-            // A comida maior usa a mesma imagem da normal, mas ativa a janela de poder.
             if (comida.isPoder()) {
                 score += PONTOS_PODER;
                 ativarPoder();
@@ -195,28 +194,35 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void ativarPoder() {
-        // Pegar outro poder renova o tempo e reinicia o combo, igual ao comportamento classico do Pacman.
         tempoPoder = DURACAO_PODER;
         fantasmasComidosNaSequencia = 0;
-        for (Fantasma fantasma : fantasmas) fantasma.setAssustado(true);
+        for (Fantasma fantasma : fantasmas){
+            fantasma.setAssustado(true);
+        }
     }
 
     private void atualizarPoder() {
-        // O timer usa quadros do jogo. Isso evita criar um segundo Timer so para controlar o poder.
-        if (tempoPoder <= 0) return;
+        if (tempoPoder <= 0){
+            return;
+        }
         tempoPoder--;
-        if (tempoPoder != 0) return;
+        if (tempoPoder != 0){
+            return;
+        }
 
         fantasmasComidosNaSequencia = 0;
-        for (Fantasma fantasma : fantasmas) fantasma.setAssustado(false);
+        for (Fantasma fantasma : fantasmas){
+            fantasma.setAssustado(false);
+        }
     }
 
     private void verificarColisaoComFantasmas() {
         for (Fantasma fantasma : fantasmas) {
-            if (!pacman.colisao(fantasma)) continue;
+            if (!pacman.colisao(fantasma)){
+                continue;
+            }
 
             if (fantasma.isAssustado()) {
-                // O deslocamento multiplica 200 por 2 a cada fantasma, com limite no quarto combo.
                 score += PONTOS_FANTASMA << Math.min(fantasmasComidosNaSequencia, 3);
                 fantasmasComidosNaSequencia++;
                 fantasma.setAssustado(false);
@@ -225,7 +231,7 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
                 continue;
             }
 
-            // Sem poder, a colisao tira uma vida e reposiciona todos para evitar varias perdas seguidas.
+            //Caso não esteja no tempo do poder, perde vida e reseta posição
             vidas--;
             if (vidas <= 0) {
                 vidas = 0;
@@ -238,7 +244,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void iniciarNovoJogo() throws IOException {
-        // Reinicio total volta pontos, vidas e fase para o estado inicial e recria o mapa.
         vidas = VIDAS_INICIAIS;
         score = 0;
         fase = 1;
@@ -249,7 +254,7 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        // Este metodo e chamado pelo Timer a cada 50 ms e e o "loop" principal do jogo.
+        //Método chamado pelo Timer a cada 50 ms.
         try {
             atualizarJogo();
         } catch (IOException ex) {
@@ -263,7 +268,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int codigo = e.getKeyCode();
-        // Depois do game over, somente ENTER ou espaco reinicia para nao recomecar por acidente.
         if (fimDeJogo && (codigo == KeyEvent.VK_ENTER || codigo == KeyEvent.VK_SPACE)) {
             try {
                 iniciarNovoJogo();
@@ -278,7 +282,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
             iniciado = true;
         }
 
-        // WASD foi incluido junto das setas para facilitar testar e jogar no teclado.
         char novaDirecao = switch (codigo) {
             case KeyEvent.VK_UP, KeyEvent.VK_W -> 'U';
             case KeyEvent.VK_DOWN, KeyEvent.VK_S -> 'D';
@@ -286,7 +289,9 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
             case KeyEvent.VK_RIGHT, KeyEvent.VK_D -> 'R';
             default -> ' ';
         };
-        if (novaDirecao == ' ') return;
+        if (novaDirecao == ' '){
+            return;
+        }
 
         direcaoPendente = novaDirecao;
         if (pacman.atualizarDirecao(novaDirecao, blocos)) {
@@ -295,7 +300,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void atualizarImagemPacman(char direcao) {
-        // A imagem acompanha a direcao escolhida; a regra de movimento continua centralizada em Movel.
         pacman.atualizarImagem(direcao, imagens.pacmanUp, imagens.pacmanDown,
                 imagens.pacmanLeft, imagens.pacmanRight);
     }
@@ -304,7 +308,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
 
     @Override
     protected void paintComponent(Graphics grafico) {
-        // A ordem de desenho mantem paredes no fundo e personagens sempre visiveis por cima das comidas.
         super.paintComponent(grafico);
         Graphics2D g = (Graphics2D) grafico.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -336,7 +339,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void desenharPlacar(Graphics2D g) {
-        // O placar fica dentro do proprio painel para nao depender de componentes Swing extras.
         g.setFont(new Font("Courier", Font.BOLD, 17));
         g.setColor(Color.WHITE);
         g.drawString("VIDAS: " + vidas + "   SCORE: " + score + "   FASE: " + fase, 14, 22);
@@ -347,7 +349,6 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     }
 
     private void desenharMensagem(Graphics2D g) {
-        // A mesma faixa serve para orientar no inicio e informar como reiniciar no fim.
         g.setColor(new Color(0, 0, 0, 185));
         g.fillRect(0, 250, getWidth(), 116);
         g.setFont(new Font("SansSerif", Font.BOLD, 26));

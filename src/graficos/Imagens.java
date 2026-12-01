@@ -5,7 +5,6 @@ import java.awt.*;
 
 public class Imagens {
 
-    // Uma imagem por tipo e suficiente, pois o desenho ajusta posicao e tamanho para cada objeto.
     public Image bloco = new ImageIcon(getClass().getResource("../resources/imagens/wall.png")).getImage();
     public Image fantasmaAzul = new ImageIcon(getClass().getResource("../resources/imagens/blueGhost.png")).getImage();
     public Image fantasmaLaranja = new ImageIcon(getClass().getResource("../resources/imagens/orangeGhost.png")).getImage();

@@ -3,7 +3,6 @@ package objetos;
 import java.awt.*;
 
 public class Elemento {
-    // Todo objeto do mapa usa a mesma base: posicao, tamanho e uma imagem para desenhar.
     int x;
     int y;
     int altura;
@@ -19,12 +18,11 @@ public class Elemento {
     }
 
     public boolean colisao(Elemento elemento){
-        // Rectangle evita repetir quatro comparacoes de borda em cada tipo de colisao.
         return getLimites().intersects(elemento.getLimites());
     }
 
     public Rectangle getLimites() {
-        // Um retangulo novo representa o estado atual, entao mudancas de posicao sao refletidas na hora.
+        // Uso do tipo retâangulo para verificar os limites dos elementos.
         return new Rectangle(x, y, largura, altura);
     }
 

@@ -17,33 +17,28 @@ import java.util.Random;
 
 
 public class Mapa {
-    // Tamanhos diferentes deixam a comida de poder maior sem precisar criar outra imagem.
     private static final int TAMANHO_COMIDA = 4;
     private static final int TAMANHO_COMIDA_PODER = 16;
 
-    // Possibilidade de ter mais de um mapa. A lista fica aqui para adicionar fases sem mudar Jogo.
+    // Lista de mapas que podem ser escolhidos de forma aleatória.
     private final List<String> mapasDisponiveis = List.of("src/resources/mapas/mapa1.txt", "src/resources/mapas/mapa2.txt", "src/resources/mapas/mapa3.txt");
     private final Random random = new Random();
 
-    // Medidas fixas: os arquivos de mapa usam exatamente esta grade.
     int colunas = 19;
     int linhas = 21;
     int pixelsPorElemento = 32;
     int larguraMapa = colunas * pixelsPorElemento;
     int alturaMapa = linhas * pixelsPorElemento;
 
-    // Cada colecao contem apenas um tipo de objeto, deixando leitura e colisao mais simples.
     HashSet<Bloco> blocos = new HashSet<>();
     HashSet<Comida> comidas = new HashSet<>();
     HashSet<Fantasma> fantasmas = new HashSet<>();
     PacMan pacman;
 
-    // As imagens sao compartilhadas pelos objetos criados nesta fase.
     Imagens imagem = new Imagens();
 
 
-    // X = parede, O = nada, P = Pacman, espaço = comida, C = comida normal maior
-    //Fantasmas: b = blue, o = orange, p = pink, r = red
+
     private String[] tileMap;
 
     private String sortearMapa() {
@@ -111,7 +106,6 @@ public class Mapa {
         }
     }
 
-    // Le o arquivo em linhas para preservar espacos, que representam comidas normais.
     private String[] lerMapa(String caminho) throws IOException {
         File mapa = new File(caminho);
 
@@ -128,12 +122,15 @@ public class Mapa {
         return linhas.toArray(new String[0]);
     }
 
-    public void carregarMapa() throws IOException { // inicializa os elementos com base no mapa de strings aí de cima
-        // Primeiro le e valida. So depois cria objetos, assim nao sobra fase pela metade em caso de erro.
+    public void carregarMapa() throws IOException {
+        //Leitura, validação e criação do mapa.
         String caminho = sortearMapa();
         String[] novoMapa = lerMapa(caminho);
         validarMapa(novoMapa);
         tileMap = novoMapa;
+
+        // X = parede, O = nada, P = Pacman, espaço = comida, C = comida maior
+        //Fantasmas: b = blue, o = orange, p = pink, r = red
 
         for (int linha = 0; linha < tileMap.length; linha++) {
             for (int coluna = 0; coluna < tileMap[linha].length(); coluna++) {
