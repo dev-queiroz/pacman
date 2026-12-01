@@ -19,7 +19,7 @@ public abstract class Movel extends Elemento {
     }
 
     public boolean atualizarDirecao(char novaDirecao, Collection<Bloco> blocos) {
-        // So muda se a proxima posicao for livre. Isso evita virar dentro de uma parede.
+        // Só muda se a próxima posição for livre, evitando de virar dentro de uma parede.
         if (!podeMover(novaDirecao, blocos)) return false;
         definirDirecao(novaDirecao);
         return true;

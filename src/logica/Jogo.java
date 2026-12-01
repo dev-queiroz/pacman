@@ -34,7 +34,7 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
     private final Random aleatorio = new Random();
     private final Timer gameLoop = new Timer(50, this);
 
-    // Colecoes da fase.
+    // Coleções da fase.
     private Mapa mapa;
     private HashSet<Bloco> blocos;
     private HashSet<Comida> comidas;
@@ -95,7 +95,7 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
         verificarColisaoComFantasmas();
         atualizarPoder();
 
-        // Caso não hajam mais comidas passa pra próxima fase;
+        // Caso não haja mais comidas passa para a próxima fase;
         if (comidas.isEmpty() && !fimDeJogo) {
             score += BONUS_FASE;
             fase++;
@@ -254,7 +254,7 @@ public class Jogo extends JPanel implements ActionListener, KeyListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        //Método chamado pelo Timer a cada 50 ms.
+        // Método chamado pelo Timer a cada 50 ms.
         try {
             atualizarJogo();
         } catch (IOException ex) {

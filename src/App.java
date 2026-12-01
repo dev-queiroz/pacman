@@ -7,7 +7,6 @@ public class App {
     public static void main(String[] args) throws IOException {
         Jogo jogo = new Jogo();
 
-        // JFrame e a janela principal. O painel entra como conteudo para nao sobrar borda interna desnecessaria.
         JFrame pagina = new JFrame("Pacman");
         pagina.setContentPane(jogo);
         pagina.pack();

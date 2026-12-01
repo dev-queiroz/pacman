@@ -138,10 +138,10 @@ public class Mapa {
                 } else if (tileMap[linha].charAt(coluna) == ' ') {
                     comidas.add(new Comida(x + 14, y + 14, TAMANHO_COMIDA, TAMANHO_COMIDA, imagem.comida));
                 } else if (tileMap[linha].charAt(coluna) == 'C') {
-                    // Usa a mesma imagem da comida comum; muda apenas o tamanho.
+                    // Usa a mesma imagem da comida comum, muda apenas o tamanho.
                     comidas.add(new Comida(x + 8, y + 8, TAMANHO_COMIDA_PODER, TAMANHO_COMIDA_PODER, imagem.comida, true));
                 } else if (tileMap[linha].charAt(coluna) == 'b') {
-                    // Fantasmas usam metade da velocidade do Pacman para o jogador conseguir reagir.
+                    // Fantasmas usam metade da velocidade do Pacman para o jogador conseguir fugir.
                     fantasmas.add(new Fantasma(x, y, pixelsPorElemento, pixelsPorElemento, imagem.fantasmaAzul, pixelsPorElemento / 8));
 
                 } else if (tileMap[linha].charAt(coluna) == 'o') {
