@@ -22,7 +22,7 @@ public class Elemento {
     }
 
     public Rectangle getLimites() {
-        // Uso do tipo retâangulo para verificar os limites dos elementos.
+        // Uso do retângulo para verificar os limites dos elementos.
         return new Rectangle(x, y, largura, altura);
     }
 

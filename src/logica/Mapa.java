@@ -42,23 +42,19 @@ public class Mapa {
     private String[] tileMap;
 
     private String sortearMapa() {
-        // Descobre quantos mapas estao disponiveis antes de sortear um indice valido.
+        // Descobre quantos mapas estão disponíveis e sorteia um.
         int totalMapas = mapasDisponiveis.size();
-
-        // O Random recebe o tamanho da lista para nunca tentar abrir um caminho inexistente.
         int sorteado = random.nextInt(totalMapas);
 
-        // Retorna so o caminho; a leitura e validacao ficam em metodos separados abaixo.
+        // Retorna so o caminho.
         return mapasDisponiveis.get(sorteado);
     }
 
     private void validarMapa(String[] mapa) {
-        // Validar cedo da uma mensagem clara em vez de falhar depois durante o desenho.
         if (mapa == null) {
             throw new IllegalArgumentException("O mapa não pode ser nulo.");
         }
 
-        // 1. Cada arquivo precisa ter a mesma altura da janela de jogo.
         if (mapa.length != linhas) {
             throw new IllegalArgumentException("O mapa deve conter exatamente " + linhas + " linhas, mas possui " + mapa.length + ".");
         }
@@ -72,7 +68,6 @@ public class Mapa {
                 throw new IllegalArgumentException("A linha " + i + " do mapa é nula.");
             }
 
-            // 2. Cada linha precisa ter a mesma largura para os calculos de x nao sairem da grade.
             if (linha.length() != colunas) {
                 throw new IllegalArgumentException("A linha " + i + " deve conter exatamente " + colunas + " caracteres, mas possui " + linha.length() + ".");
             }
@@ -80,7 +75,6 @@ public class Mapa {
             for (int j = 0; j < linha.length(); j++) {
                 char c = linha.charAt(j);
 
-                // 3. So estes simbolos possuem um objeto correspondente no jogo. //burrinho
                 boolean caractereValido;
                 if (c == 'X' || c == 'O' || c == 'P' || c == 'C' ||
                         c == ' ' || c == 'b' || c == 'o' || c == 'p' || c == 'r') {
@@ -93,14 +87,13 @@ public class Mapa {
                     throw new IllegalArgumentException("Caractere inválido '" + c + "' na linha " + i + ", coluna " + j + ".");
                 }
 
-                // Conta o Pacman para garantir um ponto de inicio unico.
                 if (c == 'P') {
                     quantidadePacman++;
                 }
             }
         }
 
-        // 4. Sem um unico Pacman o jogo nao saberia onde criar o jogador.
+
         if (quantidadePacman != 1) {
             throw new IllegalArgumentException("O mapa deve conter exatamente um Pac-Man ('P'), mas foram encontrados " + quantidadePacman + ".");
         }
@@ -130,7 +123,7 @@ public class Mapa {
         tileMap = novoMapa;
 
         // X = parede, O = nada, P = Pacman, espaço = comida, C = comida maior
-        //Fantasmas: b = blue, o = orange, p = pink, r = red
+        //Fantasmas: b = azul, o = laranja, p = rosa, r = vermelho
 
         for (int linha = 0; linha < tileMap.length; linha++) {
             for (int coluna = 0; coluna < tileMap[linha].length(); coluna++) {

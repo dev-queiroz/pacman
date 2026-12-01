@@ -26,7 +26,6 @@ public abstract class Movel extends Elemento {
     }
 
     public void mover(){
-        // Velocidade ja guarda o sinal da direcao, por isso o passo serve para os quatro lados.
         x += velocidadeX;
         y += velocidadeY;
     }
